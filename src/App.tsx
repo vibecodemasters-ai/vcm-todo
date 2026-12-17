@@ -41,6 +41,10 @@ function App() {
     setTasks(tasks.filter((task) => task.id !== id))
   }
 
+  function editTask(id: string, text: string) {
+    setTasks(tasks.map((task) => (task.id === id ? { ...task, text } : task)))
+  }
+
   return (
     <main>
       <Header />
@@ -53,6 +57,7 @@ function App() {
             completed={task.completed}
             onToggle={() => toggleTask(task.id)}
             onDelete={() => deleteTask(task.id)}
+            onEdit={(text) => editTask(task.id, text)}
           />
         ))}
       </ul>
