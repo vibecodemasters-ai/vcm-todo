@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { AddTaskForm } from './components/AddTaskForm'
 import { TaskItem } from './components/TaskItem'
+import { FilterBar, type Filter } from './components/FilterBar'
 import './App.css'
 
 type Task = {
@@ -11,6 +12,7 @@ type Task = {
 }
 
 const STORAGE_KEY = 'tasks'
+const FILTER_KEY = 'filter'
 
 function loadTasks(): Task[] {
   const saved = localStorage.getItem(STORAGE_KEY)
@@ -22,12 +24,27 @@ function loadTasks(): Task[] {
   }
 }
 
+function loadFilter(): Filter {
+  const saved = localStorage.getItem(FILTER_KEY)
+  return saved === 'active' || saved === 'done' ? saved : 'all'
+}
+
 function App() {
   const [tasks, setTasks] = useState<Task[]>(loadTasks)
+  const [filter, setFilter] = useState<Filter>(loadFilter)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
   }, [tasks])
+
+  useEffect(() => {
+    localStorage.setItem(FILTER_KEY, filter)
+  }, [filter])
+
+  const activeCount = tasks.filter((task) => !task.completed).length
+  const visibleTasks = tasks.filter((task) =>
+    filter === 'active' ? !task.completed : filter === 'done' ? task.completed : true,
+  )
 
   function addTask(text: string) {
     setTasks([...tasks, { id: crypto.randomUUID(), text, completed: false }])
@@ -49,8 +66,9 @@ function App() {
     <main>
       <Header />
       <AddTaskForm onAdd={addTask} />
+      <FilterBar value={filter} activeCount={activeCount} onChange={setFilter} />
       <ul>
-        {tasks.map((task) => (
+        {visibleTasks.map((task) => (
           <TaskItem
             key={task.id}
             text={task.text}
