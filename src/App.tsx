@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { AddTaskForm } from './components/AddTaskForm'
 import { TaskItem } from './components/TaskItem'
@@ -10,8 +10,24 @@ type Task = {
   completed: boolean
 }
 
+const STORAGE_KEY = 'tasks'
+
+function loadTasks(): Task[] {
+  const saved = localStorage.getItem(STORAGE_KEY)
+  if (!saved) return []
+  try {
+    return JSON.parse(saved) as Task[]
+  } catch {
+    return []
+  }
+}
+
 function App() {
-  const [tasks, setTasks] = useState<Task[]>([])
+  const [tasks, setTasks] = useState<Task[]>(loadTasks)
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
+  }, [tasks])
 
   function addTask(text: string) {
     setTasks([...tasks, { id: crypto.randomUUID(), text, completed: false }])
