@@ -14,15 +14,17 @@ type Props = {
 
 export function FilterBar({ value, activeCount, onChange }: Props) {
   return (
-    <div>
-      <span>Осталось: {activeCount}</span>
+    <div className="mb-4 flex flex-wrap items-center gap-2">
+      <span className="w-full text-sm text-slate-500 sm:mr-auto sm:w-auto">Осталось: {activeCount}</span>
       {(Object.keys(LABELS) as Filter[]).map((filter) => (
         <button
           key={filter}
           type="button"
           aria-pressed={value === filter}
           onClick={() => onChange(filter)}
-          style={{ fontWeight: value === filter ? 'bold' : 'normal' }}
+          className={`rounded-full px-3 py-1.5 text-sm ${
+            value === filter ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 shadow-sm'
+          }`}
         >
           {LABELS[filter]}
         </button>

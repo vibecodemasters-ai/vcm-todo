@@ -3,7 +3,6 @@ import { Header } from './components/Header'
 import { AddTaskForm } from './components/AddTaskForm'
 import { TaskItem } from './components/TaskItem'
 import { FilterBar, type Filter } from './components/FilterBar'
-import './App.css'
 
 type Task = {
   id: string
@@ -63,11 +62,11 @@ function App() {
   }
 
   return (
-    <main>
+    <main className="mx-auto min-h-screen max-w-xl bg-slate-50 px-4 py-8">
       <Header />
       <AddTaskForm onAdd={addTask} />
       <FilterBar value={filter} activeCount={activeCount} onChange={setFilter} />
-      <ul>
+      <ul className="flex flex-col gap-2">
         {visibleTasks.map((task) => (
           <TaskItem
             key={task.id}
